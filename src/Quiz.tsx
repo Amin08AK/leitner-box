@@ -74,7 +74,7 @@ export function Quiz({ deck, cards: initialCards, onExit }: QuizProps) {
                 }
               }}
             />
-            <small className="muted">برای رفتن به خط بعد از <bdi>Shift + Enter</bdi> استفاده کنید.</small>
+            <small className="muted">برای رفتن به خط بعد از <bdi>Shift + Enter</bdi> استفاده کن.</small>
             <button className="button primary" disabled={!draft.trim()}>ثبت پاسخ</button>
           </form>
         ) : (

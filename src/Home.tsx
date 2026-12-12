@@ -83,7 +83,7 @@ export function Home({ data, setData, now }: HomeProps) {
         <span className="eyebrow"><Sparkles size={18} /> {empty ? 'جعبهٔ لایتنر' : 'مرور امروز'}</span>
         {empty ? <>
           <h1>از یک مجموعه شروع کن</h1>
-          <p>کارت‌هایت را بساز. ورق بهت می‌گوید کِی دوباره مرورشان کنی.</p>
+          <p>سؤال و جواب را بنویس. ورق زمان مرور هر کارت را حساب می‌کند.</p>
           <button className="button sunshine" onClick={() => setEditing(null)}><Plus /> ساخت مجموعه</button>
         </> : pending && session ? <>
           <h1>مرورت را ادامه بده</h1>
