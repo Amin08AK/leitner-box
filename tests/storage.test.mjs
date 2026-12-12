@@ -68,6 +68,23 @@ test('storage access and quota errors are reported without crashing', t => {
   assert.equal(saveData(data), false)
 })
 
+test('import trims deck names and rejects an ID that cannot be used in a link', () => {
+  const parse = d => parseBackup(JSON.stringify({ decks: [d], cards: [] }))
+  assert.equal(parse({ ...deck, name: '  Web  ' }).decks[0].name, 'Web')
+  assert.throws(() => parse({ ...deck, id: '\ud800' }))
+})
+
+test('the restored queue must have been due in chronological order', t => {
+  const cards = [card, { ...card, id: 'q2', dueAt: 50 }, { ...card, id: 'q3', dueAt: 101 }]
+  let remaining
+  mockStorage(t, { getItem: () => JSON.stringify({ ...data, cards, session: { ...data.session, remaining } }) })
+  for (remaining of [['q2', 'q1'], ['q1', 'q3']]) {
+    const recovered = loadData().data
+    assert.equal(recovered.session, null)
+    assert.deepEqual(recovered.cards, cards)
+  }
+})
+
 test('backup validation rejects malformed records, duplicate names, IDs and orphan cards', () => {
   assert.throws(() => parseBackup('{'))
   const rejects = value => assert.throws(() => parseBackup(JSON.stringify(value)))

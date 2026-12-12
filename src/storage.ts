@@ -20,7 +20,8 @@ function timestamp(value: unknown): value is number {
 }
 
 function isDeck(value: unknown): value is Deck {
-  return isObject(value) && nonempty(value.id) && nonempty(value.name)
+  // Deck IDs go into the URL. An unpaired surrogate would break encodeURIComponent.
+  return isObject(value) && nonempty(value.id) && !/[\uD800-\uDFFF]/u.test(value.id) && nonempty(value.name)
 }
 
 function isCard(value: unknown): value is Flashcard {
@@ -67,9 +68,10 @@ function readLibrary(value: unknown): Library {
     || !Array.isArray(value.cards) || !value.cards.every(isCard)) {
     throw new Error('اطلاعات مجموعه‌ها یا کارت‌ها ناقص است.')
   }
-  const { decks, cards } = value
+  const { cards } = value
+  const decks = value.decks.map(d => ({ id: d.id, name: d.name.trim() }))
   const deckIds = new Set(decks.map(deck => deck.id))
-  const names = new Set(decks.map(deck => deck.name.trim().toLowerCase()))
+  const names = new Set(decks.map(deck => deck.name.toLowerCase()))
   if (deckIds.size !== decks.length || names.size !== decks.length) {
     throw new Error('نام یا شناسهٔ مجموعه تکراری است.')
   }
@@ -99,10 +101,18 @@ function isSession(value: unknown, cards: Flashcard[]): value is Session {
     || !count(value.timedOut) || value.timedOut > value.wrong
     || (!value.timed && value.timedOut !== 0)) return false
 
-  const { deckId, remaining } = value
-  const ids = new Set(cards.filter(card => card.deckId === deckId).map(card => card.id))
-  return Array.isArray(remaining) && remaining.length > 0
-    && remaining.every(id => nonempty(id) && ids.delete(id))
+  const { deckId, remaining, startedAt } = value
+  if (!Array.isArray(remaining) || !remaining.length) return false
+  const due = new Map(cards.filter(c => c.deckId === deckId).map(c => [c.id, c.dueAt]))
+  let previous = 0
+  for (const id of remaining) {
+    if (!nonempty(id)) return false
+    const time = due.get(id)
+    if (time === undefined || time > startedAt || time < previous) return false
+    previous = time
+    due.delete(id)
+  }
+  return true
 }
 
 export function loadData(): { data: StudyData; warning: string } {
