@@ -57,7 +57,8 @@ function ActiveStudy({ data, study }: { data: StudyData; study: Study }) {
         </strong>}
       </div>
       <div className="prompt" aria-live="polite">
-        <h2 dir="auto">{card.question}</h2>
+        <h2 dir="auto">{card.cloze && revealed
+          ? card.cloze.text.replace(/\[\[([^\[\]]+)\]\]/g, '$1') : card.question}</h2>
         {revealed && <div className="solution"><small>پاسخ</small><p dir="auto">{card.answer}</p></div>}
       </div>
       {revealed ? <div className="grading">
@@ -80,7 +81,10 @@ export function StudyPage({ data, study, deck, now }: {
 }) {
   const [timed, setTimed] = useState(false)
   if (data.session) return <ActiveStudy data={data} study={study} />
-  if (study.result) return <Summary result={study.result} close={study.clearResult} />
+  if (study.result && (!deck || deck.id === study.result.deckId) &&
+      data.decks.some(d => d.id === study.result?.deckId)) {
+    return <Summary result={study.result} close={study.clearResult} />
+  }
 
   return <section className="study-wrap stack">
     {deck && <a className="back" href={deckLink(deck.id)}><ArrowRight /> بازگشت به کارت‌ها</a>}

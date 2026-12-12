@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useEffectEvent, useState } from 'react'
 import { BookOpen, CalendarDays, Layers3, LayoutGrid, Settings2, X } from 'lucide-react'
 import { Cards } from './Cards'
 import { Home } from './Home'
@@ -35,11 +35,13 @@ export function App() {
     setWarning(saveData(data) ? '' : 'ذخیره در مرورگر ممکن نشد. از بخش تنظیمات فایل پشتیبان بگیر.')
   }, [data, initial])
 
+  const navigate = useEffectEvent(() => {
+    if (path === 'study' && study.result) study.clearResult()
+    setHash(location.hash)
+    window.scrollTo(0, 0)
+  })
+
   useEffect(() => {
-    function navigate() {
-      setHash(location.hash)
-      window.scrollTo(0, 0)
-    }
     function updateClock() { refresh(n => n + 1) }
     const timer = window.setInterval(updateClock, 1000)
     window.addEventListener('hashchange', navigate)
@@ -70,8 +72,7 @@ export function App() {
         <a href="#home" className="brand"><img alt="" src="./varagh.svg" />ورق</a>
         <nav aria-label="منوی اصلی">
           {navigation.map(({ path, title, icon: Icon }) =>
-            <a key={path} href={'#' + path} aria-current={path === active ? 'page' : undefined}
-              onClick={() => { if (path === 'study') study.clearResult() }}>
+            <a key={path} href={'#' + path} aria-current={path === active ? 'page' : undefined}>
               <Icon /> {title}{path === 'study' && data.session && <i className="dot" />}
             </a>)}
         </nav>
@@ -86,6 +87,8 @@ export function App() {
         {data.session.timed ? 'جلسهٔ زمان‌دار در جریان است. ' + study.seconds.toLocaleString('fa-IR') + ' ثانیه باقی مانده.' : 'یک جلسهٔ نیمه‌تمام داری.'}
         <strong>ادامهٔ مطالعه</strong>
       </a>}
+      {study.result && path !== 'study' && data.decks.some(d => d.id === study.result?.deckId) &&
+        <a className="notice" href="#study">جلسهٔ مطالعه تمام شد.<strong>دیدن نتیجه</strong></a>}
       {page()}
     </main>
   </>

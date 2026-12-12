@@ -29,7 +29,7 @@ function CardForm({ deck, card, group, save, close }: {
       return
     }
     if (!question.trim() || !answer.trim()) return setError('هم سؤال و هم جواب را بنویس.')
-    save([card ? { ...card, question: question.trim(), answer: answer.trim() }
+    save([card ? { ...group[0], question: question.trim(), answer: answer.trim() }
       : newCard(deck.id, question, answer)])
   }
 
