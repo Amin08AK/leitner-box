@@ -1,6 +1,6 @@
 import { useEffectEvent, useLayoutEffect, useRef, useState, type Dispatch, type SetStateAction } from 'react'
-import type { StudyData } from './model.ts'
-import { emptyHistory, reviewCard, startSession, type Action, type StudyResult } from './review.ts'
+import type { StudyData, StudyResult } from './model.ts'
+import { emptyHistory, reviewCard, startSession, type Action } from './review.ts'
 
 const limit = 15
 

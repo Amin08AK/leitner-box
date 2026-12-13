@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import { ArrowRight, BookOpen, Check, CircleCheck, Eye, PenLine, Redo2, Timer, Undo2, X } from 'lucide-react'
 import { duration, fa, when } from './format'
-import { dueCards, type StudyResult } from './review'
+import { dueCards } from './review'
 import { deckLink, Empty } from './shared'
-import type { Deck, StudyData } from './model'
+import type { Deck, StudyData, StudyResult } from './model'
 import type { Study } from './useStudy'
 
 function Summary({ result, close }: { result: StudyResult; close: () => void }) {

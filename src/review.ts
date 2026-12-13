@@ -26,7 +26,6 @@ export function startSession(data: StudyData, deckId: string, timed: boolean, no
   }
 }
 
-export type StudyResult = Session & { endedAt: number }
 export type Action = 'correct' | 'wrong' | 'timeout' | 'undo' | 'redo'
 
 // Keep only the affected card, so a long session doesn't retain a copy of the library per answer.

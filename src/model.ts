@@ -1,31 +1,41 @@
 export type Box = 1 | 2 | 3 | 4 | 5
 
 export interface Deck {
-  id: string
+  readonly id: string
   name: string
 }
 
+interface Cloze {
+  readonly groupId: string
+  text: string
+  index: number
+}
+
 export interface Flashcard {
-  id: string
+  readonly id: string
   deckId: string
   question: string
   answer: string
   box: Box
   dueAt: number
-  cloze?: { groupId: string; text: string; index: number }
+  cloze?: Cloze
 }
 
 export interface Session {
-  id: string
-  deckId: string
-  remaining: string[]
+  readonly id: string
+  readonly deckId: string
+  remaining: readonly string[]
   revealed: boolean
-  timed: boolean
-  startedAt: number
+  readonly timed: boolean
+  readonly startedAt: number
   correct: number
   wrong: number
   changed: number
   timedOut: number
+}
+
+export interface StudyResult extends Session {
+  readonly endedAt: number
 }
 
 export interface Settings {
